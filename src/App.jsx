@@ -5,6 +5,7 @@ import Home from "./pages/home/Home";
 import FeaturePlaceholder from "./pages/FeaturePlaceholder";
 import Ethics from "./pages/ethics/Ethics";
 import Simulation from "./pages/simulation/simulation";
+import EtikaGame from "./pages/game/EtikaGame";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/ethics" element={<Ethics />} />
           <Route path="/simulation" element={<Simulation />} />
+          <Route path="/game" element={<EtikaGame />} />
           <Route path="/:feature" element={<FeaturePlaceholder />} />
         </Route>
       </Routes>
