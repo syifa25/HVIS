@@ -5,6 +5,8 @@ import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/home/Home";
 import FeaturePlaceholder from "./pages/FeaturePlaceholder";
 import Ethics from "./pages/ethics/Ethics";
+import Simulation from "./pages/simulation/simulation";
+import EtikaGame from "./pages/game/EtikaGame";
 import Simulation from "./pages/simulation/Simulation";
 import CitizenVoice from "./pages/citizen-voice/CitizenVoice";
 import Reminders from "./pages/reminders/Reminders";
@@ -31,6 +33,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/ethics" element={<Ethics />} />
           <Route path="/simulation" element={<Simulation />} />
+          <Route path="/game" element={<EtikaGame />} />
           <Route path="/citizen-voice" element={<CitizenVoice />} />
           <Route path="/reminders" element={<Reminders />} />
           <Route path="/:feature" element={<FeaturePlaceholder />} />
