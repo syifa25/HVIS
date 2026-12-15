@@ -1,9 +1,14 @@
 import React, { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import lampu from "../../assets/lampu.png";
 
 const SIMULATION_DATA = {
   sampah: {
     id: 'sampah',
     label: 'Bakar Sampah Sembarangan',
+    legalRule: 'UU No. 18 Tahun 2008 tentang Pengelolaan Sampah (Pasal 29)',
+    legalDesc:
+      'Membakar sampah secara terbuka di permukiman dilarang karena melepaskan zat beracun (dioksin) dan merampas hak tetangga atas udara bersih.',
     levels: {
       ringan: {
         status: 'Terasa',
@@ -54,6 +59,9 @@ const SIMULATION_DATA = {
   knalpot: {
     id: 'knalpot',
     label: 'Knalpot Racing',
+    legalRule: 'Permen LHK No. 56 Tahun 2019 & Pasal 285 UU LLAJ',
+    legalDesc:
+      'Ambang batas kebisingan sepeda motor maksimal adalah 80–83 dB. Penggunaan knalpot bising di atas batas tersebut melanggar ketertiban umum dan dapat dikenai sanksi tilang.',
     levels: {
       ringan: {
         status: 'Terasa',
@@ -98,12 +106,15 @@ const SIMULATION_DATA = {
     solutions: [
       'Gunakan knalpot standar pabrikan yang sudah memenuhi batas desibel aman.',
       'Kurangi kecepatan dan hindari menggeber gas saat memasuki gang permukiman.',
-      'Hormati jam istirahat warga (malam hari) serta area sekitar sekola, rumah ibadah, dan rumah sakit.'
+      'Hormati jam istirahat warga (malam hari) serta area sekitar sekolah, rumah ibadah, dan rumah sakit.'
     ]
   },
   parkir: {
     id: 'parkir',
     label: 'Parkir di Trotoar',
+    legalRule: 'Pasal 131 UU No. 22 Tahun 2009 tentang LLAJ',
+    legalDesc:
+      'Trotoar diperuntukkan khusus bagi pejalan kaki. Memarkir kendaraan di atas trotoar merupakan pelanggaran hak pengguna jalan, terutama lansia dan penyandang disabilitas.',
     levels: {
       ringan: {
         status: 'Terasa',
@@ -158,10 +169,6 @@ export default function Simulation() {
   const [actorLevel, setActorLevel] = useState(1); // 1 = 1 Orang, 2 = Beberapa Orang, 3 = Banyak Orang Bersamaan
   const [playingAudio, setPlayingAudio] = useState(null);
   const audioRef = useRef(null);
-
-  // State Mini Evaluasi Keberhasilan (untuk bukti presentasi ke dosen)
-  const [awarenessScore, setAwarenessScore] = useState(null);
-  const [committed, setCommitted] = useState(false);
 
   const currentHabit = SIMULATION_DATA[activeTab];
   const levelKey = actorLevel === 1 ? 'ringan' : actorLevel === 2 ? 'sedang' : 'parah';
@@ -393,45 +400,42 @@ export default function Simulation() {
           </p>
         </div>
 
-        {/* Box Mini Refleksi & Komitmen (Untuk Evaluasi Keberhasilan) */}
-        <div className="mt-6 bg-white rounded-3xl p-6 border border-[#E5EAE2] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        {/* Box 1: Tahukah Kamu (Dasar Aturan & Norma) */}
+        <div className="mt-6 bg-white rounded-3xl p-6 sm:p-7 border border-[#E5EAE2] border-l-[6px] border-l-[#214232] shadow-sm">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9EFE6] text-[#214232] text-[11px] font-bold tracking-wider uppercase mb-2.5">
+            <img
+              src={lampu}
+              alt="Ikon Lampu"
+              className="w-6 h-6 object-contain"
+            />
+            Tahukah Kamu?
+          </span>
+          <h3 className="text-base font-bold text-[#1A3326] mb-1">
+            {currentHabit.legalRule}
+          </h3>
+          <p className="text-sm text-[#4A5D52] leading-relaxed">
+            {currentHabit.legalDesc}
+          </p>
+        </div>
+
+        {/* Box 2: Ajakan Terpisah ke Suara Warga */}
+        <div className="mt-4 bg-[#E9EFE6] rounded-3xl p-6 sm:p-7 border border-[#D4E0CE] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-bold text-[#1A3326]">
-              Seberapa besar simulasi ini membuka perspektifmu terhadap ruang bersama?
+            <h3 className="text-base font-bold text-[#1A3326]">
+              Melihat kejadian serupa di lingkunganmu?
+            </h3>
+            <p className="text-sm text-[#354B3E] mt-1">
+              Sampaikan keluhan, cerita, atau saranmu di halaman Suara Warga agar menjadi perhatian bersama.
             </p>
-            <div className="flex items-center gap-2 mt-2.5">
-              {[1, 2, 3, 4, 5].map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setAwarenessScore(num)}
-                  className={`w-8 h-8 rounded-full text-xs font-bold transition ${
-                    awarenessScore === num
-                      ? 'bg-[#214232] text-white'
-                      : 'bg-[#F1F4EE] text-[#3B4F44] hover:bg-[#DCE4D8]'
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-              {awarenessScore && (
-                <span className="text-xs text-[#3A5A40] ml-2 font-medium">
-                  Tercatat ({awarenessScore}/5)
-                </span>
-              )}
-            </div>
           </div>
 
-          <button
-            onClick={() => setCommitted(true)}
-            disabled={committed}
-            className={`px-5 py-2.5 rounded-xl text-xs font-semibold transition ${
-              committed
-                ? 'bg-[#E9EFE6] text-[#214232] cursor-default'
-                : 'bg-[#214232] text-white hover:bg-[#183125]'
-            }`}
-          >
-            {committed ? '✓ Komitmen Tercatat' : 'Saya Komitmen Jaga Kenyamanan Bersama'}
-          </button>
+          <Link
+          to="/citizen-voice"
+          style={{ color: "#FFFFFF" }}
+          className="shrink-0 px-5 py-3 rounded-xl bg-[#214232] !text-white text-xs font-semibold hover:bg-[#183125] transition shadow-sm"
+        >
+          Sampaikan di Suara Warga →
+        </Link>
         </div>
       </div>
     </main>

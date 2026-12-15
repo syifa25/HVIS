@@ -1,5 +1,5 @@
-
 import { Link, NavLink } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 function Navbar() {
   const menus = [
@@ -14,7 +14,16 @@ function Navbar() {
     <header className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-logo">
-          <span className="logo-icon">H</span>
+          <img
+            src={logo}
+            alt="Logo HVIS"
+            style={{
+              width: "55px",
+              height: "55px",
+              objectFit: "contain",
+              borderRadius: "8px",
+            }}
+          />
           <span>
             <strong>HVIS</strong>
             <small>High Value in Society</small>
