@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
@@ -16,8 +17,9 @@ import {
   Menu,
   X,
   Globe,
+  Copy,
+  Check,
 } from "lucide-react";
-
 
 function AdminDashboard() {
   const navigate = useNavigate();
@@ -36,6 +38,25 @@ function AdminDashboard() {
   const [adminId, setAdminId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  // Membuat link komunitas berdasarkan slug admin
+  const communityUrl = regionSlug
+    ? `${window.location.origin}/${regionSlug}`
+    : "";
+
+  // Menyalin link komunitas
+  const handleCopyLink = async () => {
+    if (!communityUrl) return;
+
+    try {
+      await navigator.clipboard.writeText(communityUrl);
+      setLinkCopied(true);
+    } catch (error) {
+      console.error("Gagal menyalin link:", error);
+      setErrorMessage("Gagal menyalin link website.");
+    }
+  };
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -83,7 +104,7 @@ function AdminDashboard() {
         setRegionId(admin.region_id);
         setAdminId(session.user.id);
 
-        // Ambil slug komunitas agar admin bisa kembali ke website komunitasnya
+        // Ambil slug komunitas milik admin
         const { data: region, error: regionError } = await supabase
           .from("regions")
           .select("slug")
@@ -290,6 +311,7 @@ function AdminDashboard() {
       </div>
     );
   }
+
   return (
     <div className="min-h-screen bg-[#f7f8f4] text-[#344a38]">
       {/* MOBILE HEADER */}
@@ -392,19 +414,67 @@ function AdminDashboard() {
                 {errorMessage}
               </div>
             )}
+
             <div className="mb-8">
               <p className="text-sm text-[#899287]">
-                Dashboard / {activeTab === "messages" ? "Aspirasi Masuk" : "Imbauan Terbit"}
+                Dashboard /{" "}
+                {activeTab === "messages"
+                  ? "Aspirasi Masuk"
+                  : "Imbauan Terbit"}
               </p>
+
               <h2 className="mt-2 text-2xl font-bold text-[#294c35] md:text-3xl">
                 {activeTab === "messages"
                   ? "Kelola Aspirasi Warga"
                   : "Imbauan yang Diterbitkan"}
               </h2>
+
               <p className="mt-2 text-sm text-[#899287]">
                 Tinjau masukan warga dan bangun lingkungan yang lebih baik.
               </p>
             </div>
+
+            {/* COMMUNITY WEBSITE LINK */}
+            <section className="mb-8 rounded-2xl border border-[#e8ebdf] bg-white p-5">
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-[#e9efe4] p-3 text-[#45634b]">
+                  <Globe size={22} />
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-[#294c35]">
+                    Link Website Komunitas
+                  </h3>
+                  <p className="text-xs text-[#92988d]">
+                    Bagikan link ini kepada warga komunitas.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="text"
+                  readOnly
+                  value={communityUrl}
+                  className="min-w-0 flex-1 rounded-xl border border-[#e5e8df] bg-[#f7f8f4] px-4 py-3 text-sm"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  disabled={!communityUrl}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#45634b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#304b36] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {linkCopied ? <Check size={17} /> : <Copy size={17} />}
+                  {linkCopied ? "Tersalin!" : "Salin Link"}
+                </button>
+              </div>
+
+              <p className="mt-3 text-xs text-[#92988d]">
+                Link ini merupakan alamat website komunitas yang terhubung
+                dengan akun pengurus.
+              </p>
+            </section>
 
             {/* STATISTICS */}
             <div className="mb-8 grid gap-4 sm:grid-cols-3">
@@ -413,11 +483,13 @@ function AdminDashboard() {
                 label="Total Aspirasi"
                 value={messages.length}
               />
+
               <StatCard
                 icon={Clock3}
                 label="Menunggu Ditinjau"
                 value={pendingCount}
               />
+
               <StatCard
                 icon={CheckCircle2}
                 label="Sudah Diproses"
@@ -443,6 +515,7 @@ function AdminDashboard() {
                       size={17}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-[#92988d]"
                     />
+
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
@@ -467,6 +540,7 @@ function AdminDashboard() {
                             <span className="rounded-full bg-[#e9efe4] px-3 py-1 text-xs font-medium text-[#45634b]">
                               {item.category}
                             </span>
+
                             <StatusLabel status={item.status} />
                           </div>
 
@@ -504,6 +578,7 @@ function AdminDashboard() {
                           <span className="rounded-full bg-[#e4eadf] px-3 py-1 text-xs text-[#45634b]">
                             {selectedMessage.category}
                           </span>
+
                           <span className="text-xs text-[#92988d]">
                             {selectedMessage.date}
                           </span>
@@ -514,7 +589,8 @@ function AdminDashboard() {
                         </p>
 
                         <p className="mt-3 text-xs text-[#92988d]">
-                          Lokasi: {selectedMessage.location || "Tidak disebutkan"}
+                          Lokasi:{" "}
+                          {selectedMessage.location || "Tidak disebutkan"}
                         </p>
                       </div>
 
@@ -524,6 +600,7 @@ function AdminDashboard() {
                             <h3 className="font-bold text-[#294c35]">
                               Olah Menjadi Imbauan
                             </h3>
+
                             <p className="mt-1 text-xs leading-5 text-[#92988d]">
                               Tulis ulang sebagai pengingat umum. Jangan
                               menyalin pesan mentah atau menyebut identitas
@@ -536,9 +613,12 @@ function AdminDashboard() {
                               <label className="mb-2 block text-sm font-medium">
                                 Judul Imbauan
                               </label>
+
                               <input
                                 value={reminderTitle}
-                                onChange={(e) => setReminderTitle(e.target.value)}
+                                onChange={(e) =>
+                                  setReminderTitle(e.target.value)
+                                }
                                 required
                                 placeholder="Contoh: Mari Jaga Kenyamanan Bersama"
                                 className="w-full rounded-xl border border-[#e5e8df] px-4 py-3 text-sm outline-none focus:border-[#789579]"
@@ -549,10 +629,13 @@ function AdminDashboard() {
                               <label className="mb-2 block text-sm font-medium">
                                 Isi Imbauan
                               </label>
+
                               <textarea
                                 rows={5}
                                 value={reminderContent}
-                                onChange={(e) => setReminderContent(e.target.value)}
+                                onChange={(e) =>
+                                  setReminderContent(e.target.value)
+                                }
                                 required
                                 placeholder="Tuliskan imbauan dengan bahasa yang netral dan sopan..."
                                 className="w-full resize-y rounded-xl border border-[#e5e8df] px-4 py-3 text-sm leading-6 outline-none focus:border-[#789579]"
@@ -569,7 +652,9 @@ function AdminDashboard() {
 
                             <button
                               type="button"
-                              onClick={() => rejectMessage(selectedMessage.id)}
+                              onClick={() =>
+                                rejectMessage(selectedMessage.id)
+                              }
                               className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#eadcda] px-5 py-3 text-sm font-medium text-[#a45c52] hover:bg-[#fbf3f1]"
                             >
                               <XCircle size={17} />
@@ -590,12 +675,14 @@ function AdminDashboard() {
                       <div className="rounded-2xl bg-[#eef1e7] p-5 text-[#789579]">
                         <MessageSquare size={32} />
                       </div>
+
                       <h3 className="mt-5 font-bold text-[#45634b]">
                         Pilih Aspirasi
                       </h3>
+
                       <p className="mt-2 max-w-xs text-sm leading-6 text-[#92988d]">
-                        Pilih salah satu pesan di sebelah kiri untuk
-                        membaca dan mengolahnya menjadi imbauan.
+                        Pilih salah satu pesan di sebelah kiri untuk membaca
+                        dan mengolahnya menjadi imbauan.
                       </p>
                     </div>
                   )}
@@ -618,12 +705,15 @@ function AdminDashboard() {
                         <span className="rounded-full bg-[#e9efe4] px-3 py-1 text-xs text-[#45634b]">
                           {item.category}
                         </span>
+
                         <h4 className="mt-4 font-bold text-[#294c35]">
                           {item.title}
                         </h4>
+
                         <p className="mt-2 text-sm leading-6 text-[#737b70]">
                           {item.content}
                         </p>
+
                         <p className="mt-4 text-xs text-[#92988d]">
                           Diterbitkan: {item.date}
                         </p>
@@ -636,9 +726,11 @@ function AdminDashboard() {
                       size={32}
                       className="mx-auto text-[#a4b48e]"
                     />
+
                     <h4 className="mt-4 font-semibold text-[#45634b]">
                       Belum Ada Imbauan Terbit
                     </h4>
+
                     <p className="mt-2 text-sm text-[#92988d]">
                       Imbauan yang diterbitkan akan muncul di sini.
                     </p>
@@ -659,6 +751,7 @@ function StatCard({ icon: Icon, label, value }) {
       <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#e9efe4] text-[#45634b]">
         <Icon size={20} />
       </div>
+
       <p className="text-sm text-[#92988d]">{label}</p>
       <p className="mt-1 text-2xl font-bold text-[#294c35]">{value}</p>
     </div>
@@ -679,7 +772,11 @@ function StatusLabel({ status }) {
   };
 
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-medium ${styles[status] || ""}`}>
+    <span
+      className={`rounded-full px-3 py-1 text-xs font-medium ${
+        styles[status] || ""
+      }`}
+    >
       {labels[status] || status}
     </span>
   );
