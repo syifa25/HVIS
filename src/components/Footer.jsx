@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Footer() {
   return (
     <footer
@@ -35,15 +37,36 @@ function Footer() {
           </p>
         </div>
 
-        <p
+        <div
           style={{
-            margin: 0,
-            fontSize: "13px",
-            color: "#64786D",
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "20px",
           }}
         >
-          © 2026 HVIS. All rights reserved.
-        </p>
+          <Link
+            to="/admin/login"
+            style={{
+              fontSize: "13px",
+              color: "#4A5D52",
+              textDecoration: "none",
+              fontWeight: "500",
+            }}
+          >
+            Akses Pengurus
+          </Link>
+
+          <p
+            style={{
+              margin: 0,
+              fontSize: "13px",
+              color: "#64786D",
+            }}
+          >
+            © 2026 HVIS. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -501,6 +501,12 @@
       "verify_jwt": false,
       "import_map": "./functions/submit-citizen-message/deno.json",
       "entrypoint": "./functions/submit-citizen-message/index.ts"
+    },
+    "complete-community-registration": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/complete-community-registration/deno.json",
+      "entrypoint": "./functions/complete-community-registration/index.ts"
     }
   }
 }

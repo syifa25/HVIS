@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   X,
+  Globe,
 } from "lucide-react";
 
 
@@ -31,6 +32,7 @@ function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [regionId, setRegionId] = useState(null);
+  const [regionSlug, setRegionSlug] = useState("");
   const [adminId, setAdminId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -80,6 +82,17 @@ function AdminDashboard() {
 
         setRegionId(admin.region_id);
         setAdminId(session.user.id);
+
+        // Ambil slug komunitas agar admin bisa kembali ke website komunitasnya
+        const { data: region, error: regionError } = await supabase
+          .from("regions")
+          .select("slug")
+          .eq("id", admin.region_id)
+          .single();
+
+        if (regionError) throw regionError;
+
+        setRegionSlug(region.slug);
 
         // Ambil aspirasi warga
         const { data: messageData, error: messageError } = await supabase
@@ -343,6 +356,15 @@ function AdminDashboard() {
                 Admin HVIS
               </p>
             </div>
+
+            <button
+              onClick={() => navigate(`/${regionSlug}`)}
+              disabled={!regionSlug}
+              className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#45634b] hover:bg-[#f5f6f1] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Globe size={18} />
+              Kembali ke Website
+            </button>
 
             <button
               onClick={handleLogout}

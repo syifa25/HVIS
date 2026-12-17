@@ -1,19 +1,23 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useParams } from "react-router-dom";
 import logo from "../assets/logo.png";
 
 function Navbar() {
+  const { regionSlug } = useParams();
+
+  const basePath = regionSlug ? `/${regionSlug}` : "";
+
   const menus = [
-    { name: "Beranda", path: "/" },
-    { name: "Etika Bertetangga", path: "/ethics" },
-    { name: "Game Simulasi", path: "/game" },
-    { name: "Simulasi Dampak", path: "/simulation" },
-    { name: "Imbauan Warga", path: "/reminders" },
+    { name: "Beranda", path: basePath || "/" },
+    { name: "Etika Bertetangga", path: `${basePath}/ethics` },
+    { name: "Game Simulasi", path: `${basePath}/game` },
+    { name: "Simulasi Dampak", path: `${basePath}/simulation` },
+    { name: "Imbauan Warga", path: `${basePath}/reminders` },
   ];
 
   return (
     <header className="navbar">
       <div className="navbar-container">
-        <Link to="/" className="navbar-logo">
+        <Link to={basePath || "/"} className="navbar-logo">
           <img
             src={logo}
             alt="Logo HVIS"
@@ -24,6 +28,7 @@ function Navbar() {
               borderRadius: "8px",
             }}
           />
+
           <span>
             <strong>HVIS</strong>
             <small>High Value in Society</small>
@@ -35,6 +40,7 @@ function Navbar() {
             <NavLink
               key={menu.path}
               to={menu.path}
+              end={menu.name === "Beranda"}
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
               }
@@ -44,7 +50,10 @@ function Navbar() {
           ))}
         </nav>
 
-        <Link to="/citizen-voice" className="navbar-button">
+        <Link
+          to={`${basePath}/citizen-voice`}
+          className="navbar-button"
+        >
           Suara Warga
         </Link>
       </div>

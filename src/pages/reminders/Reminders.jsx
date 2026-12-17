@@ -1,15 +1,49 @@
 
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
   Megaphone,
   Search,
   CalendarDays,
   Sparkles,
   Heart,
+  Info,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
+// Contoh data khusus untuk halaman preview.
+// Data ini tidak berasal dari database komunitas.
+const previewReminders = [
+  {
+    id: "preview-1",
+    title: "Jaga Kebersihan Lingkungan Bersama",
+    content:
+      "Mari membiasakan diri membuang sampah pada tempatnya dan menjaga kebersihan area sekitar. Lingkungan yang bersih dimulai dari kepedulian setiap warga.",
+    category: "Kebersihan",
+    published_at: null,
+  },
+  {
+    id: "preview-2",
+    title: "Saling Menghargai Waktu Istirahat",
+    content:
+      "Hindari aktivitas yang menimbulkan suara berlebihan, terutama pada malam hari. Mari bersama menjaga kenyamanan dan ketenangan lingkungan.",
+    category: "Ketertiban",
+    published_at: null,
+  },
+  {
+    id: "preview-3",
+    title: "Bangun Hubungan Baik Antarwarga",
+    content:
+      "Saling menyapa, menghormati perbedaan, dan membantu tetangga merupakan langkah sederhana untuk menciptakan lingkungan yang harmonis.",
+    category: "Hubungan Warga",
+    published_at: null,
+  },
+];
+
 function Reminders() {
+  const { regionSlug } = useParams();
+  const isPreview = !regionSlug;
+
   const [reminders, setReminders] = useState([]);
   const [activeCategory, setActiveCategory] = useState("Semua");
   const [search, setSearch] = useState("");
@@ -23,19 +57,30 @@ function Reminders() {
       setLoading(true);
       setErrorMessage("");
 
+      // Halaman umum hanya menggunakan data demo.
+      if (isPreview) {
+        if (isMounted) {
+          setReminders(previewReminders);
+          setLoading(false);
+        }
+        return;
+      }
+
       try {
-        // Ambil komunitas
+        // Ambil komunitas berdasarkan slug URL.
         const { data: region, error: regionError } = await supabase
           .from("regions")
           .select("id")
-          .eq("slug", "komunitas-hvis")
-          .single();
+          .eq("slug", regionSlug)
+          .maybeSingle();
 
-        if (regionError || !region) {
+        if (regionError) throw regionError;
+
+        if (!region) {
           throw new Error("Komunitas tidak ditemukan.");
         }
 
-        // Ambil imbauan yang sudah diterbitkan
+        // Ambil hanya imbauan yang sudah diterbitkan.
         const { data, error } = await supabase
           .from("reminders")
           .select("*")
@@ -52,6 +97,7 @@ function Reminders() {
         console.error("Gagal mengambil imbauan:", error);
 
         if (isMounted) {
+          setReminders([]);
           setErrorMessage(
             error.message || "Gagal memuat imbauan."
           );
@@ -68,12 +114,14 @@ function Reminders() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isPreview, regionSlug]);
 
-  // Kategori diambil berdasarkan data Supabase
+  // Kategori berdasarkan data yang ditampilkan.
   const categories = [
     "Semua",
-    ...new Set(reminders.map((item) => item.category).filter(Boolean)),
+    ...new Set(
+      reminders.map((item) => item.category).filter(Boolean)
+    ),
   ];
 
   const filteredReminders = reminders.filter((item) => {
@@ -91,7 +139,7 @@ function Reminders() {
   });
 
   const formatDate = (date) => {
-    if (!date) return "Tanggal tidak tersedia";
+    if (!date) return "Contoh tampilan";
 
     return new Date(date).toLocaleDateString("id-ID", {
       day: "numeric",
@@ -124,6 +172,20 @@ function Reminders() {
 
       {/* CONTENT */}
       <section className="mx-auto max-w-6xl px-5 py-12">
+        {/* PREVIEW NOTICE */}
+        {isPreview && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#e8dfc8] bg-[#f7f0df] p-4">
+            <Info
+              size={20}
+              className="mt-0.5 shrink-0 text-[#987b42]"
+            />
+            <p className="text-sm leading-6 text-[#82734f]">
+              Kamu sedang melihat preview HVIS. Imbauan di bawah
+              merupakan contoh tampilan, bukan data komunitas asli.
+            </p>
+          </div>
+        )}
+
         {/* INTRO */}
         <div className="mb-8 flex items-start gap-3 rounded-2xl border border-[#e5e9df] bg-white p-5">
           <div className="rounded-xl bg-[#e9efe4] p-3 text-[#45634b]">
@@ -134,6 +196,7 @@ function Reminders() {
             <h2 className="font-bold text-[#294c35]">
               Berawal dari Kepedulian
             </h2>
+
             <p className="mt-1 text-sm leading-6 text-[#788075]">
               Imbauan ini disusun oleh pengurus berdasarkan
               masukan dan kebutuhan lingkungan. Mari jadikan
@@ -178,7 +241,7 @@ function Reminders() {
           ))}
         </div>
 
-        {/* LIST */}
+        {/* LIST HEADER */}
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-[#294c35]">
             Imbauan Terbaru
@@ -234,7 +297,9 @@ function Reminders() {
                 </div>
 
                 <p className="mt-3 text-xs font-medium text-[#66806a]">
-                  Diterbitkan oleh Pengurus Komunitas
+                  {isPreview
+                    ? "Contoh imbauan HVIS"
+                    : "Diterbitkan oleh Pengurus Komunitas"}
                 </p>
               </article>
             ))}

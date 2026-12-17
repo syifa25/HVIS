@@ -31,6 +31,7 @@ export default {
       category.length > 100 ||
       typeof message !== "string" ||
       !message.trim() ||
+      message.trim().length < 10 ||
       message.trim().length > 2000 ||
       (location != null &&
         (typeof location !== "string" || location.length > 200))
@@ -41,22 +42,37 @@ export default {
       );
     }
 
+    // Pastikan komunitas tersedia dan menerima aspirasi
     const { data: region, error: regionError } = await ctx.supabaseAdmin
       .from("regions")
-      .select("id")
+      .select("id, allow_public_messages")
       .eq("id", region_id)
       .maybeSingle();
 
-    if (regionError || !region) {
+    if (regionError) {
+      console.error("Gagal memeriksa komunitas:", regionError);
+      return jsonResponse({ error: "Gagal memeriksa komunitas." }, 500);
+    }
+
+    if (!region) {
       return jsonResponse({ error: "Komunitas tidak ditemukan." }, 404);
     }
 
+    if (!region.allow_public_messages) {
+      return jsonResponse(
+        { error: "Komunitas belum menerima aspirasi." },
+        403
+      );
+    }
+
+    // Simpan aspirasi
     const { error: insertError } = await ctx.supabaseAdmin
       .from("citizen_messages")
       .insert({
         region_id,
         category: category.trim(),
-        location: typeof location === "string" ? location.trim() || null : null,
+        location:
+          typeof location === "string" ? location.trim() || null : null,
         message: message.trim(),
         status: "pending",
       });
@@ -66,9 +82,12 @@ export default {
       return jsonResponse({ error: "Pesan gagal disimpan." }, 500);
     }
 
-    return jsonResponse({
-      success: true,
-      message: "Suara warga berhasil dikirim.",
-    }, 201);
+    return jsonResponse(
+      {
+        success: true,
+        message: "Suara warga berhasil dikirim.",
+      },
+      201
+    );
   }),
 };

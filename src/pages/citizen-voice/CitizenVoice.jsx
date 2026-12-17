@@ -1,5 +1,6 @@
-import { supabase } from "../../lib/supabase";
 
+import { supabase } from "../../lib/supabase";
+import { useParams } from "react-router-dom";
 import { useState } from "react";
 import {
   MessageCircle,
@@ -21,6 +22,9 @@ function CitizenVoice() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  const { regionSlug } = useParams();
+  const isPreview = !regionSlug;
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -33,57 +37,62 @@ function CitizenVoice() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Halaman umum hanya untuk preview
+    if (isPreview) return;
+
     if (!form.category || form.message.trim().length < 10) return;
 
     setIsSubmitting(true);
     setErrorMessage("");
 
     try {
-        // Ambil ID komunitas berdasarkan slug
-        const { data: region, error: regionError } = await supabase
+      // Ambil ID komunitas berdasarkan slug
+      const { data: region, error: regionError } = await supabase
         .from("regions")
         .select("id")
-        .eq("slug", "komunitas-hvis")
+        .eq("slug", regionSlug)
         .single();
 
-        if (regionError || !region) {
+      if (regionError || !region) {
         throw new Error("Komunitas tidak ditemukan.");
-        }
+      }
 
-        // Kirim aspirasi melalui Edge Function
-        const { data, error } = await supabase.functions.invoke(
+      // Kirim aspirasi melalui Edge Function
+      const { data, error } = await supabase.functions.invoke(
         "submit-citizen-message",
         {
-            body: {
+          body: {
             region_id: region.id,
             category: form.category,
             location: form.location.trim() || null,
             message: form.message.trim(),
-            },
+          },
         }
-        );
+      );
 
-        if (error) throw error;
-        if (!data?.success) {
+      if (error) throw error;
+
+      if (!data?.success) {
         throw new Error(data?.error || "Pesan gagal dikirim.");
-        }
+      }
 
-        setSubmitted(true);
+      setSubmitted(true);
 
-        setForm({
+      setForm({
         category: "",
         location: "",
         message: "",
-        });
+      });
     } catch (error) {
-        console.error("Gagal mengirim aspirasi:", error);
-        setErrorMessage(
+      console.error("Gagal mengirim aspirasi:", error);
+
+      setErrorMessage(
         error.message || "Terjadi kesalahan. Silakan coba kembali."
-        );
+      );
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
-    };
+  };
 
   return (
     <div className="min-h-screen bg-[#faf9f4] pb-20">
@@ -144,6 +153,7 @@ function CitizenVoice() {
 
           <div className="flex gap-3 rounded-xl border border-[#e8dfc8] bg-[#f7f0df] p-4">
             <Info className="mt-0.5 shrink-0 text-[#987b42]" size={19} />
+
             <p className="text-xs leading-6 text-[#82734f]">
               Pesan yang kamu kirim bersifat pribadi dan tidak
               otomatis ditampilkan kepada warga lain.
@@ -153,6 +163,13 @@ function CitizenVoice() {
 
         {/* FORM */}
         <div className="rounded-2xl border border-[#e9e9df] bg-white p-6 shadow-sm md:p-8">
+          {isPreview && (
+            <div className="mb-6 rounded-xl border border-[#e8dfc8] bg-[#f7f0df] p-4 text-sm leading-6 text-[#82734f]">
+              Ini adalah tampilan preview HVIS. Pengiriman aspirasi
+              hanya tersedia melalui halaman komunitas masing-masing.
+            </div>
+          )}
+
           {submitted ? (
             <div className="py-12 text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e9efe4] text-[#45634b]">
@@ -205,8 +222,9 @@ function CitizenVoice() {
                     name="category"
                     value={form.category}
                     onChange={handleChange}
+                    disabled={isPreview}
                     required
-                    className="w-full rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm text-[#344a38] outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20"
+                    className="w-full rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm text-[#344a38] outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">Pilih kategori</option>
                     <option value="Kebersihan">Kebersihan Lingkungan</option>
@@ -235,8 +253,9 @@ function CitizenVoice() {
                     type="text"
                     value={form.location}
                     onChange={handleChange}
+                    disabled={isPreview}
                     placeholder="Contoh: sekitar jalan utama"
-                    className="w-full rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20"
+                    className="w-full rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </div>
 
@@ -254,29 +273,36 @@ function CitizenVoice() {
                     rows={6}
                     value={form.message}
                     onChange={handleChange}
+                    disabled={isPreview}
                     required
                     minLength={10}
                     placeholder="Ceritakan keresahan atau masukanmu di sini..."
-                    className="w-full resize-y rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm leading-6 outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20"
+                    className="w-full resize-y rounded-xl border border-[#dfe4da] bg-[#fdfdfb] px-4 py-3 text-sm leading-6 outline-none focus:border-[#789579] focus:ring-2 focus:ring-[#789579]/20 disabled:cursor-not-allowed disabled:opacity-60"
                   />
+
                   <p className="mt-2 text-xs text-[#999]">
                     Minimal 10 karakter.
                   </p>
                 </div>
 
                 {errorMessage && (
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-                        {errorMessage}
-                    </div>
-                    )}
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    {errorMessage}
+                  </div>
+                )}
 
                 <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#45634b] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#304b36] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                    {isSubmitting ? "Mengirim Aspirasi..." : "Kirim Aspirasi"}
-                    {!isSubmitting && <Send size={17} />}
+                  type="submit"
+                  disabled={isPreview || isSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#45634b] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#304b36] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isPreview
+                    ? "Preview Saja"
+                    : isSubmitting
+                      ? "Mengirim Aspirasi..."
+                      : "Kirim Aspirasi"}
+
+                  {!isPreview && !isSubmitting && <Send size={17} />}
                 </button>
               </form>
             </>

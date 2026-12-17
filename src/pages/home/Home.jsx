@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   MessageCircle,
@@ -9,42 +9,47 @@ import {
   Users,
 } from "lucide-react";
 
-const features = [
-  {
-    icon: <MessageCircle size={25} />,
-    title: "Suara Warga",
-    description:
-      "Sampaikan kepedulian dan aspirasi untuk lingkungan tempat tinggal.",
-    path: "/citizen-voice",
-    color: "green",
-  },
-  {
-    icon: <Megaphone size={25} />,
-    title: "Imbauan Warga",
-    description:
-      "Bangun kesadaran bersama melalui imbauan yang positif dan bermanfaat.",
-    path: "/reminders",
-    color: "yellow",
-  },
-  {
-    icon: <Gamepad2 size={25} />,
-    title: "Game Simulasi",
-    description:
-      "Belajar memahami kehidupan bertetangga melalui permainan interaktif.",
-    path: "/game",
-    color: "terracotta",
-  },
-  {
-    icon: <Leaf size={25} />,
-    title: "Simulasi Dampak",
-    description:
-      "Kenali dampak kebiasaan sehari-hari terhadap lingkungan sekitar.",
-    path: "/simulation",
-    color: "sage",
-  },
-];
-
 function Home() {
+  const { regionSlug } = useParams();
+
+  // Menentukan awalan URL berdasarkan halaman.
+  const basePath = regionSlug ? `/${regionSlug}` : "";
+
+  const features = [
+    {
+      icon: <MessageCircle size={25} />,
+      title: "Suara Warga",
+      description:
+        "Sampaikan kepedulian dan aspirasi untuk lingkungan tempat tinggal.",
+      path: `${basePath}/citizen-voice`,
+      color: "green",
+    },
+    {
+      icon: <Megaphone size={25} />,
+      title: "Imbauan Warga",
+      description:
+        "Bangun kesadaran bersama melalui imbauan yang positif dan bermanfaat.",
+      path: `${basePath}/reminders`,
+      color: "yellow",
+    },
+    {
+      icon: <Gamepad2 size={25} />,
+      title: "Game Simulasi",
+      description:
+        "Belajar memahami kehidupan bertetangga melalui permainan interaktif.",
+      path: `${basePath}/game`,
+      color: "terracotta",
+    },
+    {
+      icon: <Leaf size={25} />,
+      title: "Simulasi Dampak",
+      description:
+        "Kenali dampak kebiasaan sehari-hari terhadap lingkungan sekitar.",
+      path: `${basePath}/simulation`,
+      color: "sage",
+    },
+  ];
+
   return (
     <div className="home-page">
 
@@ -67,11 +72,14 @@ function Home() {
           </p>
 
           <div className="hero-actions">
-            <Link to="/ethics" className="primary-button">
+            <Link to={`${basePath}/ethics`} className="primary-button">
               Kenali HVIS <ArrowRight size={17} />
             </Link>
 
-            <Link to="/citizen-voice" className="secondary-button">
+            <Link
+              to={`${basePath}/citizen-voice`}
+              className="secondary-button"
+            >
               Sampaikan Aspirasi
             </Link>
           </div>
@@ -176,7 +184,7 @@ function Home() {
             </p>
           </div>
 
-          <Link to="/ethics" className="text-link">
+          <Link to={`${basePath}/ethics`} className="text-link">
             Jelajahi HVIS <ArrowRight size={16} />
           </Link>
         </div>
